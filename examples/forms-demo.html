@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Form validation lab</title><link rel="stylesheet" href="demo.css"><style>
+*{box-sizing:border-box}
+body{max-width:48rem}h1{font-size:1.4rem;margin:0 0 .3rem}.lead{margin:0 0 .8rem;color:#52607a;font-size:.95rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.row{margin:0 0 .7rem}label{display:block;font-weight:600;font-size:.9rem;margin-bottom:.2rem}input{width:100%}small{color:#52607a;font-size:.8rem}
+input:user-invalid{border-color:#b91c1c}input:user-valid{border-color:#0f766e}
+.panel{background:#0d1626;color:#d6e0f5;border-radius:.7rem;padding:.8rem 1rem;font:500 .8rem/1.7 ui-monospace,Consolas,monospace}
+.panel b{color:#fff;display:block;margin-bottom:.3rem;font-family:Inter,system-ui,sans-serif}.ok{color:#86efac}.no{color:#fca5a5}
+</style></head><body><main>
+<h1>Form validation lab</h1><p class="lead">The browser checks these rules for you. Type in each field and watch the right-hand panel, which reads the same data the browser uses.</p>
+<form class="grid" id="f" novalidate><div>
+<div class="row"><label for="e">Email</label><input id="e" type="email" required placeholder="you@example.com"><small>type="email" required</small></div>
+<div class="row"><label for="p">Password</label><input id="p" type="password" required minlength="8" placeholder="at least 8 characters"><small>required minlength="8"</small></div>
+<div class="row"><label for="a">Age</label><input id="a" type="number" min="16" max="99" placeholder="16 to 99"><small>type="number" min="16" max="99"</small></div>
+<div class="row"><label for="z">Postcode</label><input id="z" pattern="[A-Za-z]{2}[0-9]{1,2} ?[0-9][A-Za-z]{2}" placeholder="e.g. AB12 3CD"><small>pattern="[A-Za-z]{2}[0-9]{1,2} ?[0-9][A-Za-z]{2}"</small></div>
+<button>Submit</button></div>
+<div class="panel" aria-live="polite" id="panel"><b>Live validity</b></div></form>
+<p id="msg" role="status"></p>
+<script>
+const f=document.querySelector('#f'),panel=document.querySelector('#panel'),ins=[...f.querySelectorAll('input')];
+function paint(){panel.replaceChildren(Object.assign(document.createElement('b'),{textContent:'Live validity'}));
+  ins.forEach(i=>{const v=i.validity,d=document.createElement('div');
+    const ok=i.value===''&&!i.required?null:i.checkValidity();
+    const why=!v.valid?Object.keys(Object.getPrototypeOf(v)).filter(k=>k!=='valid'&&v[k]).join(', '):'';
+    d.innerHTML=i.id+': '+(ok===null?'<span>(optional, empty)</span>':ok?'<span class="ok">valid</span>':'<span class="no">'+why+'</span>');panel.append(d)})}
+ins.forEach(i=>i.addEventListener('input',paint));paint();
+f.addEventListener('submit',e=>{e.preventDefault();const m=document.querySelector('#msg');
+  if(f.checkValidity()){m.textContent='All fields are valid. The form would be sent now.';m.style.color='#0f766e'}
+  else{f.reportValidity();m.textContent='Fix the highlighted fields first.';m.style.color='#b91c1c'}});
+</script></main></body></html>

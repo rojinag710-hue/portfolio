@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JavaScript quiz</title><link rel="stylesheet" href="demo.css"><style>
+body{max-width:40rem}h1{font-size:1.4rem;margin:0 0 .3rem}.meta{display:flex;justify-content:space-between;color:#52607a;font-size:.9rem}
+.bar{height:.5rem;border-radius:1rem;background:#e8ebf3;margin:.4rem 0 1rem;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#2965f1;transition:width .3s}
+h2{font-size:1.15rem;margin:.2rem 0 .8rem}.opts{display:grid;gap:.5rem;padding:0;list-style:none}
+.opts button{width:100%;text-align:left;background:#fff;color:#14213d;border:2px solid #dfe3ec;border-radius:.7rem;padding:.7rem 1rem;box-shadow:none;transform:none}
+.opts button:hover:not(:disabled){border-color:#2965f1;background:#f3f6ff}.opts .right{border-color:#0f766e!important;background:#e7f7f2!important}.opts .wrong{border-color:#b91c1c!important;background:#fdecec!important}
+#fb{min-height:2.6rem;margin:.8rem 0}.big{font:800 3rem Jakarta,Georgia,serif;margin:.5rem 0}
+</style></head><body><main>
+<h1>JavaScript quiz</h1><div id="app"></div>
+<script>
+const qs=[
+ {q:'Which method creates a new array with only the items that pass a test?',o:['map','filter','reduce','forEach'],a:1,e:'filter keeps the items where the callback returns true.'},
+ {q:'What does localStorage.getItem return when the key does not exist?',o:['undefined','an empty string','null','0'],a:2,e:'It returns null, so JSON.parse(null) gives null too. That is why I add || [].'},
+ {q:'Which keyword pauses an async function until a promise settles?',o:['yield','await','pause','then'],a:1,e:'await waits for the promise inside an async function.'},
+ {q:'What is event delegation?',o:['Removing an event listener','One listener on a parent handling its children','Sending an event to the server','Cancelling the default action'],a:1,e:'The event bubbles up, so the parent can check event.target.'},
+ {q:'Which is the safest way to show user text on the page?',o:['innerHTML','document.write','textContent','eval'],a:2,e:'textContent treats the text as text, never as HTML.'}];
+let i=0,score=0;const app=document.querySelector('#app');
+function show(){if(i>=qs.length)return end();const q=qs[i];
+  app.innerHTML='<div class="meta"><span>Question '+(i+1)+' of '+qs.length+'</span><span>Score: '+score+'</span></div><div class="bar"><i style="width:'+(i/qs.length*100)+'%"></i></div>';
+  const h=document.createElement('h2');h.textContent=q.q;const ul=document.createElement('ul');ul.className='opts';
+  q.o.forEach((t,k)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=t;b.onclick=()=>pick(k,ul);li.append(b);ul.append(li)});
+  const fb=document.createElement('div');fb.id='fb';fb.setAttribute('role','status');app.append(h,ul,fb)}
+function pick(k,ul){const q=qs[i],bs=ul.querySelectorAll('button');bs.forEach(b=>b.disabled=true);
+  bs[q.a].classList.add('right');if(k!==q.a)bs[k].classList.add('wrong');else score++;
+  document.querySelector('#fb').textContent=(k===q.a?'Correct. ':'Not quite. ')+q.e;
+  const n=document.createElement('button');n.textContent=i+1<qs.length?'Next question':'See my score';n.onclick=()=>{i++;show()};app.append(n);n.focus()}
+function end(){const msg=score===qs.length?'Perfect!':score>=3?'Nice work.':'Keep practising.';
+  app.innerHTML='<div class="bar"><i style="width:100%"></i></div><p class="big">'+score+' / '+qs.length+'</p><p>'+msg+'</p>';
+  const b=document.createElement('button');b.textContent='Play again';b.onclick=()=>{i=0;score=0;show()};app.append(b)}
+show();
+</script></main></body></html>

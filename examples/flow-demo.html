@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Request journey</title><link rel="stylesheet" href="demo.css"><style>
+body{max-width:48rem}h1{font-size:1.4rem;margin:0 0 .3rem}.lead{margin:0 0 1rem;color:#52607a;font-size:.95rem}
+.lane{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;text-align:center}
+.node{padding:.7rem .3rem;border-radius:.8rem;border:2px solid #dfe3ec;background:#fff;font-size:.85rem;transition:.25s}.node b{display:block;font-size:.95rem}.node small{color:#52607a}
+.node.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);transform:translateY(-4px);box-shadow:0 12px 20px -14px var(--c)}
+.track{position:relative;height:2.4rem;margin:.2rem 0 .4rem}.track::before{content:"";position:absolute;left:12.5%;right:12.5%;top:50%;border-top:3px dashed #c3c9d6}
+.pkt{position:absolute;top:50%;left:12.5%;width:1.1rem;height:1.1rem;margin:-.55rem 0 0 -.55rem;border-radius:50%;background:#2965f1;box-shadow:0 0 0 5px rgba(41,101,241,.2);opacity:0}
+.ctl{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:.6rem 0}.ctl input[type=range]{padding:0;border:0;width:9rem;vertical-align:middle}
+ol{list-style:none;padding:0;margin:.5rem 0;font:.85rem/1.6 ui-monospace,Consolas,monospace;background:#0d1626;color:#cfe;border-radius:.6rem;padding:.7rem .9rem;min-height:7.5rem}li span{color:#7d8db0}
+</style></head><body><main>
+<h1>The journey of one request</h1><p class="lead">Click the button to follow a request from the browser to the database and back. Change the network speed to see where the time goes.</p>
+<div class="lane" id="lane"><div class="node" style="--c:#2965f1"><b>Browser</b><small>front end</small></div><div class="node" style="--c:#7952b3"><b>Network</b><small>HTTP</small></div><div class="node" style="--c:#0f766e"><b>Server</b><small>Express</small></div><div class="node" style="--c:#e34c26"><b>Database</b><small>JSON data</small></div></div>
+<div class="track" aria-hidden="true"><span class="pkt" id="pkt"></span></div>
+<div class="ctl"><button id="go">Send GET /api/users</button><label>Network delay <input id="spd" type="range" min="100" max="900" value="400"> <output id="o">400 ms</output></label></div>
+<ol id="log" aria-live="polite"><li><span>Waiting for a request...</span></li></ol>
+<script>
+const nodes=[...document.querySelectorAll('.node')],pkt=document.querySelector('#pkt'),log=document.querySelector('#log'),go=document.querySelector('#go'),spd=document.querySelector('#spd');
+spd.oninput=()=>document.querySelector('#o').textContent=spd.value+' ms';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const pos=i=>(12.5+i*25)+'%';
+async function step(i,msg,color){nodes.forEach((n,k)=>n.classList.toggle('on',k===i));pkt.style.background=color;pkt.style.opacity=1;
+  pkt.style.transition='left '+(spd.value/1000)+'s ease';pkt.style.left=pos(i);
+  await wait(Number(spd.value)+80);const li=document.createElement('li');li.innerHTML='<span>'+((performance.now()-t0)/1000).toFixed(2)+'s</span> '+msg;log.append(li)}
+let t0=0;
+go.onclick=async()=>{go.disabled=true;log.replaceChildren();t0=performance.now();pkt.style.transition='none';pkt.style.left=pos(0);
+  await step(0,'Browser: fetch(\'/api/users\') starts','#2965f1');
+  await step(1,'Network: request sent over HTTP','#7952b3');
+  await step(2,'Server: route matched, checking the request','#0f766e');
+  await step(3,'Database: read db.json, 2 records found','#e34c26');
+  await step(2,'Server: builds JSON and sets status 200','#0f766e');
+  await step(1,'Network: response travels back','#7952b3');
+  await step(0,'Browser: JSON parsed, page updated','#2965f1');
+  const li=document.createElement('li');li.innerHTML='<span>done</span> Total '+((performance.now()-t0)/1000).toFixed(2)+'s. A slower network makes every hop longer.';log.append(li);
+  pkt.style.opacity=0;nodes.forEach(n=>n.classList.remove('on'));go.disabled=false};
+</script></main></body></html>

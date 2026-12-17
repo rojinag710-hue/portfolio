@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSS demo</title><style>
+:root{--bg:#f4f7fb;--fg:#14213d;--accent:#0b5c8a;--card:#fff}
+.dark{--bg:#101a30;--fg:#e6edf8;--accent:#6cc4f5;--card:#1b2a47}
+body{margin:0;padding:1rem;font:1rem/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);transition:background .3s,color .3s}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.5rem 1rem;border:2px solid var(--accent)}
+button{font:inherit;padding:.4rem .8rem;background:var(--accent);color:var(--bg);border:0;cursor:pointer}
+button:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+.badge{display:inline-block;padding:.1rem .6rem;border-radius:1rem;background:var(--accent);color:var(--bg);animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem;margin-top:1rem}
+.card{padding:1rem;background:var(--card);border:1px solid var(--accent);transition:transform .2s}
+.card:hover{transform:translateY(-6px)}
+@media(max-width:600px){.bar{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card{border-radius:.6rem;box-shadow:0 10px 22px -14px rgba(0,0,0,.6)}.bar{border-radius:.6rem;background:var(--card)}.card h2{margin:.2rem 0;font-size:1.1rem}button{border-radius:.45rem}</style></head><body><main><h1 style="font-size:1.4rem;margin:0 0 .8rem">CSS layout demo</h1>
+<div class="bar"><strong>Flexbox toolbar <span class="badge">keyframes</span></strong><span>Resize me: under 600px I stack</span><button id="t">Toggle theme (variables)</button></div>
+<div class="cards"><div class="card"><h2>Grid</h2><p>auto-fit with minmax fills the row.</p></div><div class="card"><h2>Hover</h2><p>Transition lifts the card.</p></div><div class="card"><h2>Variables</h2><p>One change recolours all.</p></div><div class="card"><h2>Responsive</h2><p>Columns wrap by themselves.</p></div></div>
+<script>document.getElementById('t').onclick=()=>document.body.classList.toggle('dark')</script></main></body></html>

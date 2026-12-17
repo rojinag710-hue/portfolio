@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JavaScript demo</title><style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:auto;padding:1rem;line-height:1.5;color:#14213d}form{display:flex;gap:.5rem}input{flex:1;padding:.4rem}button{padding:.4rem .7rem}li{display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid #ccd}li.done span{text-decoration:line-through;color:#667}ul{list-style:none;padding:0}.f button[aria-pressed=true]{background:#0b5c8a;color:#fff}</style></style><link rel="stylesheet" href="demo.css"></head><body><main>
+<h1 style="font-size:1.4rem">To-do list</h1><form id="form"><input id="in" aria-label="New task" placeholder="Add a task, e.g. Finish Rojina's portfolio" required><button>Add</button></form>
+<p class="f">Show: <button data-f="all" aria-pressed="true">All</button> <button data-f="active" aria-pressed="false">Active</button> <button data-f="done" aria-pressed="false">Done</button></p>
+<ul id="list"></ul><p id="count" role="status"></p><p><small>Reload the page: your tasks are still here (localStorage).</small></p>
+<script>
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem('tasks'))||[]}catch(e){}
+let filter='all';
+const list=document.querySelector('#list');
+const save=()=>{try{localStorage.setItem('tasks',JSON.stringify(tasks))}catch(e){}};
+function render(){
+  const shown=tasks.filter(t=>filter==='all'||(filter==='done')===t.done);
+  list.replaceChildren(...shown.map(t=>{
+    const li=document.createElement('li');li.dataset.id=t.id;li.className=t.done?'done':'';
+    const s=document.createElement('span');s.textContent=t.text;s.style.cursor='pointer';
+    const b=document.createElement('button');b.textContent='Delete';b.className='del';
+    li.append(s,b);return li;}));
+  const done=tasks.reduce((n,t)=>n+(t.done?1:0),0);
+  document.querySelector('#count').textContent=done+' of '+tasks.length+' done';
+}
+document.querySelector('#form').addEventListener('submit',e=>{
+  e.preventDefault();const i=document.querySelector('#in');
+  tasks.push({id:Date.now(),text:i.value.trim(),done:false});i.value='';save();render();});
+list.addEventListener('click',e=>{                 // event delegation
+  const li=e.target.closest('li');if(!li)return;const id=Number(li.dataset.id);
+  if(e.target.matches('.del'))tasks=tasks.filter(t=>t.id!==id);
+  else tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+  save();render();});
+document.querySelector('.f').addEventListener('click',e=>{
+  if(!e.target.dataset.f)return;filter=e.target.dataset.f;
+  document.querySelectorAll('.f button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));render();});
+render();
+</script></main></body></html>

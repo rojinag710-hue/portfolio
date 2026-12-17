@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTML demo</title><style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:auto;padding:1rem;line-height:1.5;color:#14213d}table,th,td{border:1px solid #889;border-collapse:collapse;padding:.3rem}table{width:100%}label{display:block;margin:.5rem 0}fieldset{margin:.5rem 0}</style></style><link rel="stylesheet" href="demo.css"></head><body>
+<header><h1>Semantic HTML demo</h1><nav aria-label="Page sections"><a href="#skills">Skills</a> | <a href="#contact">Contact</a></nav></header>
+<main><article id="skills"><h2>My skills</h2>
+<figure><svg width="220" height="60" role="img" aria-labelledby="t"><title id="t">Three bars of different lengths</title><rect width="200" height="12" y="4" fill="#0b5c8a"/><rect width="160" height="12" y="24" fill="#0b5c8a"/><rect width="120" height="12" y="44" fill="#0b5c8a"/></svg><figcaption>Bar sketch of the skill levels below.</figcaption></figure>
+<table><caption>Skill levels</caption><thead><tr><th scope="col">Skill</th><th scope="col">Level</th></tr></thead><tbody><tr><td>HTML</td><td>Strong</td></tr><tr><td>CSS</td><td>Good</td></tr><tr><td>JavaScript</td><td>Learning</td></tr></tbody></table>
+<details><summary>What is semantic HTML?</summary><p>HTML elements chosen for their meaning, so browsers, search engines and screen readers understand the page.</p></details></article>
+<section id="contact"><h2>Contact form</h2>
+<form id="f"><label>Name <input name="name" required minlength="2" placeholder="e.g. Rojina Ghimire"></label>
+<label>Email <input type="email" name="email" required placeholder="e.g. rojinag710@gmail.com"></label>
+<label>Favourite language <input name="lang" list="langs"></label><datalist id="langs"><option>JavaScript</option><option>Python</option><option>PHP</option></datalist>
+<fieldset><legend>Preferred role</legend><label><input type="radio" name="role" value="front" checked> Front end</label><label><input type="radio" name="role" value="full"> Full stack</label></fieldset>
+<label>Message <textarea name="msg" maxlength="200" rows="3"></textarea></label>
+<button>Send</button> <output id="out" role="status"></output></form></section></main>
+<footer><small>Built with HTML5 only.</small></footer>
+<script>document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();document.getElementById('out').textContent='Valid. The browser checked every field before this message appeared.'})</script></body></html>

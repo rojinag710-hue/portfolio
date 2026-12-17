@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>REST API playground</title><link rel="stylesheet" href="demo.css"><style>
+body{max-width:48rem}h1{font-size:1.4rem;margin:0 0 .3rem}.lead{margin:0 0 .8rem;color:#52607a;font-size:.95rem}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem}
+.verbs button{border-radius:.45rem;background:#e8ebf3;color:#14213d;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}.verbs button[aria-pressed=true]{color:#fff}
+.verbs button[data-v=GET][aria-pressed=true]{background:#0f766e}.verbs button[data-v=POST][aria-pressed=true]{background:#2965f1}.verbs button[data-v=PUT][aria-pressed=true]{background:#b45309}.verbs button[data-v=DELETE][aria-pressed=true]{background:#b91c1c}
+.url{flex:1;min-width:9rem;font-family:ui-monospace,Consolas,monospace;font-size:.88rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}@media(max-width:560px){.cols{grid-template-columns:1fr}}
+pre{margin:0;background:#0d1626;color:#d6e0f5;border-radius:.6rem;padding:.7rem .9rem;font:500 .8rem/1.55 ui-monospace,Consolas,monospace;min-height:10.5rem;overflow:auto;white-space:pre-wrap}
+.cap{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#52607a;margin:0 0 .3rem}
+.st{display:inline-block;padding:.1rem .6rem;border-radius:2rem;font:700 .82rem ui-monospace,Consolas,monospace;color:#fff;background:#52607a}.st.ok{background:#0f766e}.st.bad{background:#b91c1c}
+#body-wrap label{font-size:.9rem}
+</style></head><body><main>
+<h1>REST API playground</h1><p class="lead">Send requests to a pretend server that keeps a list of users in memory. Pick a method, change the path, press Send.</p>
+<form id="f"><div class="bar verbs" role="group" aria-label="HTTP method"><button type="button" data-v="GET" aria-pressed="true">GET</button><button type="button" data-v="POST" aria-pressed="false">POST</button><button type="button" data-v="PUT" aria-pressed="false">PUT</button><button type="button" data-v="DELETE" aria-pressed="false">DELETE</button></div>
+<div class="bar"><input class="url" id="url" aria-label="Request path" value="/api/users"><button>Send</button></div>
+<div id="body-wrap" class="bar" hidden><label>Body name <input id="name" placeholder="e.g. Sita"></label></div></form>
+<div class="cols"><div><p class="cap">Request</p><pre id="req" aria-live="polite"></pre></div><div><p class="cap">Response <span id="st" class="st">-</span></p><pre id="res" aria-live="polite">Press Send.</pre></div></div>
+<p><small>Try: GET /api/users, POST with a name, PUT /api/users/1, DELETE /api/users/2, or GET /api/nothing for a 404.</small></p>
+<script>
+let db=[{id:1,name:'Rojina'},{id:2,name:'Aarav'}],next=3,verb='GET';
+const $=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function server(m,url,body){            // BACK END: routes, validation, status codes
+  await wait(300);
+  const mm=url.match(/^\/api\/users(?:\/(\d+))?$/);
+  if(!mm)return[404,{error:'Route not found'}];
+  const id=mm[1]?Number(mm[1]):null,u=id&&db.find(x=>x.id===id);
+  if(m==='GET')return id?(u?[200,u]:[404,{error:'User '+id+' not found'}]):[200,db];
+  if(m==='POST'){if(id)return[405,{error:'POST goes to /api/users'}];const n=(body.name||'').trim();
+    if(!n)return[400,{error:'name is required'}];const r={id:next++,name:n};db.push(r);return[201,r]}
+  if(!id)return[400,{error:m+' needs an id, e.g. /api/users/1'}];
+  if(!u)return[404,{error:'User '+id+' not found'}];
+  if(m==='PUT'){const n=(body.name||'').trim();if(!n)return[400,{error:'name is required'}];u.name=n;return[200,u]}
+  if(m==='DELETE'){db=db.filter(x=>x.id!==id);return[204,null]}
+  return[405,{error:'Method not allowed'}];
+}
+document.querySelectorAll('.verbs button').forEach(b=>b.onclick=()=>{verb=b.dataset.v;
+  document.querySelectorAll('.verbs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#body-wrap').hidden=!(verb==='POST'||verb==='PUT');show()});
+function show(){const body=(verb==='POST'||verb==='PUT')?'\n\n'+JSON.stringify({name:$('#name').value}):'';$('#req').textContent=verb+' '+$('#url').value+' HTTP/1.1\nHost: localhost:3000\nAccept: application/json'+body}
+$('#url').oninput=show;$('#name').oninput=show;show();
+$('#f').onsubmit=async e=>{e.preventDefault();$('#res').textContent='Waiting for the server...';$('#st').textContent='...';$('#st').className='st';
+  const [code,data]=await server(verb,$('#url').value.trim(),{name:$('#name').value});
+  const t={200:'OK',201:'Created',204:'No Content',400:'Bad Request',404:'Not Found',405:'Method Not Allowed'}[code];
+  $('#st').textContent=code+' '+t;$('#st').className='st '+(code<300?'ok':'bad');
+  $('#res').textContent=data===null?'(empty body)':JSON.stringify(data,null,2)};
+</script></main></body></html>

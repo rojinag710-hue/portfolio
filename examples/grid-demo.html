@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grid playground</title><link rel="stylesheet" href="demo.css"><style>
+body{max-width:48rem}h1{font-size:1.4rem;margin:0 0 .3rem}.lead{margin:0 0 .8rem;color:#52607a;font-size:.95rem}
+.tabs{display:flex;gap:.4rem;margin-bottom:.7rem}.tabs button{background:#e8ebf3;color:#14213d}.tabs button[aria-pressed=true]{background:#14213d;color:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:.8rem}label{font-size:.85rem;font-weight:600}input[type=range]{padding:0;border:0;vertical-align:middle;width:9rem}
+#g{padding:.6rem;border:2px dashed #2965f1;border-radius:.7rem;background:#f3f6ff;display:grid}
+#g div{min-height:3.2rem;border-radius:.5rem;background:#2965f1;color:#fff;font-weight:700;display:grid;place-items:center;transition:.2s}
+#g div:nth-child(3n+2){background:#7952b3}#g div:nth-child(3n){background:#0f766e}
+pre{margin:.8rem 0 0;background:#0d1626;color:#d6e0f5;border-radius:.6rem;padding:.7rem .9rem;font:500 .82rem/1.6 ui-monospace,Consolas,monospace}.k{color:#fde68a}.v{color:#86efac}
+</style></head><body><main>
+<h1>CSS Grid playground</h1><p class="lead">Compare a fixed number of columns with a fluid grid that fits as many as the space allows. Resize this window to see the fluid grid re-flow by itself.</p>
+<div class="tabs" role="group" aria-label="Grid type"><button data-m="fixed" aria-pressed="true">Fixed columns</button><button data-m="fluid" aria-pressed="false">Fluid: auto-fit</button></div>
+<div class="ctl"><label>Columns: <output id="co">3</output> <input id="c" type="range" min="1" max="6" value="3"></label><label>Min width: <output id="mo">8rem</output> <input id="m" type="range" min="5" max="14" value="8"></label><label>Gap: <output id="go">12px</output> <input id="gp" type="range" min="0" max="32" value="12"></label><label>Items: <output id="io">8</output> <input id="n" type="range" min="2" max="14" value="8"></label></div>
+<div id="g"></div><pre id="css" aria-live="polite"></pre>
+<script>
+let mode='fixed';const g=document.querySelector('#g'),$=s=>document.querySelector(s);
+function upd(){const c=$('#c').value,m=$('#m').value,gp=$('#gp').value,n=Number($('#n').value);
+  $('#co').textContent=c;$('#mo').textContent=m+'rem';$('#go').textContent=gp+'px';$('#io').textContent=n;
+  $('#c').parentNode.style.opacity=mode==='fixed'?1:.4;$('#m').parentNode.style.opacity=mode==='fluid'?1:.4;
+  const tpl=mode==='fixed'?'repeat('+c+', 1fr)':'repeat(auto-fit, minmax('+m+'rem, 1fr))';
+  g.style.gridTemplateColumns=tpl;g.style.gap=gp+'px';
+  g.replaceChildren(...Array.from({length:n},(_,i)=>Object.assign(document.createElement('div'),{textContent:i+1})));
+  $('#css').innerHTML='.grid {\n  <span class="k">display</span>: <span class="v">grid</span>;\n  <span class="k">grid-template-columns</span>: <span class="v">'+tpl+'</span>;\n  <span class="k">gap</span>: <span class="v">'+gp+'px</span>;\n}'}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',upd));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});upd();
+</script></main></body></html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memory game</title><link rel="stylesheet" href="demo.css"><style>
+body{max-width:34rem}h1{font-size:1.4rem;margin:0 0 .3rem}.hud{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:.5rem 0 .8rem;color:#52607a}.hud b{color:#14213d}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+.card{aspect-ratio:1;perspective:600px;padding:0;border-radius:.8rem;background:none;box-shadow:none!important;transform:none!important}
+.card span{position:absolute;inset:0;display:grid;place-items:center;border-radius:.8rem;font-size:2rem;backface-visibility:hidden;transition:transform .4s}
+.card{position:relative}.card .f{background:#14213d;color:#fff;font-size:1.3rem}.card .b{color:#14213d;background:#e7f7f2;border:2px solid #0f766e;transform:rotateY(180deg)}
+.card.open .f{transform:rotateY(180deg)}.card.open .b{transform:rotateY(0)}.card.done .b{background:#d1f3e7}
+#msg{min-height:1.6rem;font-weight:600;color:#0f766e}
+</style></head><body><main>
+<h1>Memory match</h1><div class="hud"><span>Moves: <b id="mv">0</b></span><span>Pairs: <b id="pr">0</b>/8</span><span>Time: <b id="tm">0</b>s</span><button id="rs">New game</button></div>
+<div id="board"></div><p id="msg" role="status"></p>
+<script>
+const sym=['HTML','CSS','JS','</>','{ }','API','DOM','JSON'],board=document.querySelector('#board');
+let first=null,lock=false,moves=0,pairs=0,t=0,timer=null;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function start(){clearInterval(timer);first=null;lock=false;moves=pairs=t=0;upd();document.querySelector('#msg').textContent='';timer=null;
+  board.replaceChildren(...shuffle([...sym,...sym]).map(s=>{const c=document.createElement('button');c.className='card';c.dataset.s=s;c.setAttribute('aria-label','Hidden card');
+    c.innerHTML='<span class="f">?</span><span class="b" style="font:700 .95rem JetBrains,ui-monospace,monospace">'+s.replace(/</g,'&lt;')+'</span>';return c}))}
+function upd(){document.querySelector('#mv').textContent=moves;document.querySelector('#pr').textContent=pairs;document.querySelector('#tm').textContent=t}
+board.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c||lock||c===first||c.classList.contains('done'))return;
+  if(!timer)timer=setInterval(()=>{t++;upd()},1000);
+  c.classList.add('open');c.setAttribute('aria-label',c.dataset.s);
+  if(!first){first=c;return}moves++;
+  if(first.dataset.s===c.dataset.s){first.classList.add('done');c.classList.add('done');pairs++;first=null;
+    if(pairs===8){clearInterval(timer);document.querySelector('#msg').textContent='You won in '+moves+' moves and '+t+' seconds!'}}
+  else{lock=true;const a=first;first=null;setTimeout(()=>{[a,c].forEach(x=>{x.classList.remove('open');x.setAttribute('aria-label','Hidden card')});lock=false},800)}upd()});
+document.querySelector('#rs').onclick=start;start();
+</script></main></body></html>

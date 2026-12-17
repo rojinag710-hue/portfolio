@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flexbox playground</title><link rel="stylesheet" href="demo.css"><style>
+body{max-width:48rem}h1{font-size:1.4rem;margin:0 0 .3rem}.lead{margin:0 0 .8rem;color:#52607a;font-size:.95rem}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem;margin-bottom:.8rem}label{font-size:.82rem;font-weight:600;display:block}select,input[type=range]{width:100%;margin-top:.15rem;padding:.35rem}input[type=range]{padding:0;border:0}
+#box{display:flex;min-height:11rem;padding:.7rem;border:2px dashed #2965f1;border-radius:.7rem;background:#f3f6ff;transition:.2s}
+#box div{min-width:3rem;min-height:3rem;padding:.5rem .9rem;border-radius:.5rem;background:#2965f1;color:#fff;font-weight:700;display:grid;place-items:center}
+#box div:nth-child(2){background:#7952b3;min-height:4.5rem}#box div:nth-child(3){background:#0f766e;min-height:2.2rem}
+pre{margin:.8rem 0 0;background:#0d1626;color:#d6e0f5;border-radius:.6rem;padding:.7rem .9rem;font:500 .82rem/1.6 ui-monospace,Consolas,monospace}.k{color:#fde68a}.v{color:#86efac}
+</style></head><body><main>
+<h1>Flexbox playground</h1><p class="lead">Change the container properties and watch the three boxes move. The CSS below updates as you go.</p>
+<div class="ctl"><label>flex-direction<select id="fd"><option>row</option><option>row-reverse</option><option>column</option><option>column-reverse</option></select></label>
+<label>justify-content<select id="jc"><option>flex-start</option><option>center</option><option>flex-end</option><option>space-between</option><option>space-around</option><option>space-evenly</option></select></label>
+<label>align-items<select id="ai"><option>stretch</option><option>flex-start</option><option>center</option><option>flex-end</option></select></label>
+<label>flex-wrap<select id="fw"><option>nowrap</option><option>wrap</option></select></label>
+<label>gap: <output id="go">8px</output><input id="gp" type="range" min="0" max="40" value="8"></label>
+<label>Boxes: <output id="co">3</output><input id="ct" type="range" min="1" max="8" value="3"></label></div>
+<div id="box" aria-label="Flex container preview"></div>
+<pre id="css" aria-live="polite"></pre>
+<script>
+const box=document.querySelector('#box'),ids=['fd','jc','ai','fw'],props=['flex-direction','justify-content','align-items','flex-wrap'];
+function upd(){const gp=document.querySelector('#gp').value,ct=Number(document.querySelector('#ct').value);
+  document.querySelector('#go').textContent=gp+'px';document.querySelector('#co').textContent=ct;
+  ids.forEach((id,i)=>box.style[props[i]]=document.querySelector('#'+id).value);box.style.gap=gp+'px';
+  box.replaceChildren(...Array.from({length:ct},(_,i)=>Object.assign(document.createElement('div'),{textContent:i+1})));
+  document.querySelector('#css').innerHTML='.container {\n  <span class="k">display</span>: <span class="v">flex</span>;\n'+ids.map((id,i)=>'  <span class="k">'+props[i]+'</span>: <span class="v">'+document.querySelector('#'+id).value+'</span>;').join('\n')+'\n  <span class="k">gap</span>: <span class="v">'+gp+'px</span>;\n}'}
+document.querySelectorAll('select,input').forEach(e=>e.addEventListener('input',upd));upd();
+</script></main></body></html>

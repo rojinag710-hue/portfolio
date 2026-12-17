@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Full stack example</title>
+  <style>body{font:1rem/1.6 system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem}input,button{font:inherit;padding:.4rem}</style>
+</head>
+<body>
+  <h1>Users (Express + JSON file)</h1>
+  <form id="f"><label>Name <input id="n"></label> <button>Add user</button></form>
+  <p id="msg" role="status"></p>
+  <ul id="list"></ul>
+  <script>
+    const list = document.getElementById('list'), msg = document.getElementById('msg');
+    async function load() {                                  // GET /api/users
+      const users = await (await fetch('/api/users')).json();
+      list.replaceChildren(...users.map(u => { const li = document.createElement('li'); li.textContent = u.id + ': ' + u.name; return li; }));
+    }
+    document.getElementById('f').addEventListener('submit', async e => {   // POST /api/users
+      e.preventDefault();
+      const res = await fetch('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: document.getElementById('n').value }) });
+      msg.textContent = res.status + ' ' + JSON.stringify(await res.json());
+      if (res.ok) { e.target.reset(); load(); }
+    });
+    load();
+  </script>
+</body>
+</html>

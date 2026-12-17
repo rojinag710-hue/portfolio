@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Semantic landmarks explorer</title><link rel="stylesheet" href="demo.css"><style>
+body{max-width:48rem}h1{font-size:1.4rem;margin:0 0 .3rem}.lead{margin:0 0 .8rem;color:#52607a;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}.chips button{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;background:#e8ebf3;color:#14213d;border-radius:.4rem}.chips button[aria-pressed=true]{background:#14213d;color:#fff}
+.page{display:grid;grid-template-columns:1fr 3fr 1.3fr;grid-template-areas:"h h h" "n m a" "f f f";gap:.5rem;font-size:.85rem}
+.page>*{border:2px dashed #c3c9d6;border-radius:.5rem;padding:.55rem .7rem;transition:.2s;position:relative;background:#fff;color:#52607a}
+.page>*::before{content:attr(data-tag);position:absolute;top:-.65rem;left:.5rem;padding:0 .4rem;background:#fff;font:700 .72rem ui-monospace,Consolas,monospace;color:#52607a}
+.page header{grid-area:h}.page nav{grid-area:n}.page main{grid-area:m;min-height:6rem}.page aside{grid-area:a}.page footer{grid-area:f}
+.page .hl{border:2px solid #2965f1;background:#eaf0ff;color:#14213d;box-shadow:0 10px 20px -14px #2965f1}.page .hl::before{color:#2965f1;background:#eaf0ff}
+.page .dim{opacity:.35}
+#why{margin-top:.8rem;padding:.7rem .9rem;border-radius:.6rem;background:#f3f6ff;border:1px solid #dfe3ec;min-height:3.4rem}
+@media(max-width:520px){.page{grid-template-columns:1fr;grid-template-areas:"h" "n" "m" "a" "f"}}
+</style></head><body><main>
+<h1>Semantic landmarks explorer</h1><p class="lead">Pick an element to see where it sits on a page and what it tells a screen reader.</p>
+<div class="chips" role="group" aria-label="Pick an element"><button data-t="header" aria-pressed="false">&lt;header&gt;</button><button data-t="nav" aria-pressed="false">&lt;nav&gt;</button><button data-t="main" aria-pressed="false">&lt;main&gt;</button><button data-t="aside" aria-pressed="false">&lt;aside&gt;</button><button data-t="footer" aria-pressed="false">&lt;footer&gt;</button><button data-t="all" aria-pressed="true">Show all</button></div>
+<div class="page" aria-hidden="true"><header data-tag="<header>">Logo and site title</header><nav data-tag="<nav>">Home<br>About<br>Contact</nav><main data-tag="<main>"><b>Page heading</b><br>The one main area of the page, with <u>article</u> and <u>section</u> inside it.</main><aside data-tag="<aside>">Related links</aside><footer data-tag="<footer>">Copyright and contact details</footer></div>
+<p id="why" role="status"></p>
+<script>
+const why={header:'Introductory content for the page or a section. A screen reader announces it as the "banner" landmark.',nav:'A block of navigation links. Screen reader users can jump straight to it, and label it when there is more than one nav.',main:'The unique main content. There should be only one per page, and skip links point to it.',aside:'Content related to the main content but not essential, such as side notes or related links.',footer:'Closing information for the page or a section. It is announced as the "contentinfo" landmark.',all:'Landmarks replace anonymous divs. Together they give the page an outline that assistive technology can jump around.'};
+const els=[...document.querySelectorAll('.page>*')],bs=[...document.querySelectorAll('.chips button')];
+function pick(t){bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  els.forEach(e=>{const m=t==='all'||e.localName===t;e.classList.toggle('hl',t!=='all'&&m);e.classList.toggle('dim',t!=='all'&&!m)});
+  document.querySelector('#why').textContent=why[t]}
+bs.forEach(b=>b.onclick=()=>pick(b.dataset.t));pick('all');
+</script></main></body></html>
